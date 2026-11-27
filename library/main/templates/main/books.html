@@ -1,0 +1,267 @@
+{% extends 'main/layout.html' %}
+{% load static %}
+{% block title %}Books{% endblock %}
+{% block content %}
+
+<div class="mx-auto w-full max-w-7xl px-6">
+
+    <section class="py-12" id="books">
+
+        <!-- PAGE HEADING -->
+        <div class="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div>
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#86613E]">
+                    THE BOOK CATALOG
+                </p>
+
+                <h1 class="font-sans text-4xl font-semibold tracking-tight text-[#26382E] md:text-5xl">
+                    All books
+                </h1>
+
+                <p class="mt-3 text-sm text-[#62645C]">
+                    Browse the collection and find your next read.
+                </p>
+            </div>
+
+            <span class="rounded-full bg-[#E7EDE5] px-4 py-2 text-sm font-medium text-[#526B58]">
+                {{ books|length }} books
+            </span>
+        </div>
+
+
+        <!-- SEARCH -->
+        <form class="mb-7 flex w-full max-w-xl items-center overflow-hidden rounded-full border border-[#E5E1D7] bg-white shadow-sm transition focus-within:border-[#526B58] focus-within:ring-2 focus-within:ring-[#526B58]/10"
+              action="{% url 'books' %}"
+              method="get"
+              role="search">
+
+            <label class="sr-only" for="book-search">
+                Search books or authors
+            </label>
+
+            <input
+                type="search"
+                id="book-search"
+                name="title"
+                placeholder="Search by title or author"
+                value="{{ search_title }}"
+                class="min-w-0 flex-1 border-0 bg-transparent px-6 py-4 text-sm text-[#26382E] outline-none placeholder:text-[#999A91]"
+            >
+
+            <input type="hidden" name="availability" value="{{ selected_availability }}">
+            <input type="hidden" name="genre" value="{{ selected_genre }}">
+            <input type="hidden" name="sort" value="{{ selected_sort }}">
+
+            <button type="submit"
+                    aria-label="Search"
+                    class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#526B58] transition hover:bg-[#E7EDE5]">
+
+                <svg class="h-5 w-5 fill-none stroke-current"
+                     viewBox="0 0 24 24"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"/>
+                    <path d="m16 16 4.5 4.5"/>
+                </svg>
+            </button>
+        </form>
+
+
+        <!-- FILTERS AND SORTING -->
+        <div class="mb-10 flex flex-col justify-between gap-6 border-b border-[#E5E1D7] pb-6 lg:flex-row lg:items-center">
+
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+
+                <!-- AVAILABILITY -->
+                <nav class="flex flex-wrap items-center gap-2"
+                     aria-label="Availability filter">
+
+                    <a href="{% url 'books' %}?availability=all&title={{ search_title|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort }}"
+                       class="{% if selected_availability == 'all' %}bg-[#26382E] text-white{% else %}bg-[#F3F0E8] text-[#62645C] hover:bg-[#E7EDE5] hover:text-[#26382E]{% endif %} rounded-full px-5 py-2.5 text-sm font-medium transition">
+                        All
+                    </a>
+
+                    <a href="{% url 'books' %}?availability=available&title={{ search_title|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort }}"
+                       class="{% if selected_availability == 'available' %}bg-[#26382E] text-white{% else %}bg-[#F3F0E8] text-[#62645C] hover:bg-[#E7EDE5] hover:text-[#26382E]{% endif %} rounded-full px-5 py-2.5 text-sm font-medium transition">
+                        Available
+                    </a>
+
+                    <a href="{% url 'books' %}?availability=checked-out&title={{ search_title|urlencode }}&genre={{ selected_genre|urlencode }}&sort={{ selected_sort }}"
+                       class="{% if selected_availability == 'checked-out' %}bg-[#26382E] text-white{% else %}bg-[#F3F0E8] text-[#62645C] hover:bg-[#E7EDE5] hover:text-[#26382E]{% endif %} rounded-full px-5 py-2.5 text-sm font-medium transition">
+                        Checked out
+                    </a>
+                </nav>
+
+
+                <!-- GENRE -->
+                <label class="flex items-center gap-3 text-sm font-medium text-[#62645C]"
+                       for="book-genre">
+
+                    Genre
+
+                    <select
+                        id="book-genre"
+                        name="genre"
+                        onchange="window.location.href='{% url 'books' %}?availability={{ selected_availability }}&title={{ search_title|urlencode }}&sort={{ selected_sort }}&genre=' + encodeURIComponent(this.value)"
+                        class="min-w-36 cursor-pointer rounded-full border border-[#E5E1D7] bg-white px-4 py-2.5 text-sm text-[#26382E] outline-none transition focus:border-[#526B58]">
+
+                        <option value="">All genres</option>
+
+                        {% for item in genres %}
+                            <option value="{{ item }}"
+                                {% if selected_genre == item %}selected{% endif %}>
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+                </label>
+
+            </div>
+
+
+            <!-- SORT -->
+            <label class="flex items-center gap-3 text-sm font-medium text-[#62645C]"
+                   for="book-sort">
+                Sort by
+
+                <select
+                    id="book-sort"
+                    name="sort"
+                    onchange="window.location.href='{% url 'books' %}?availability={{ selected_availability }}&title={{ search_title|urlencode }}&genre={{ selected_genre|urlencode }}&sort=' + this.value"
+                    class="cursor-pointer rounded-full border border-[#E5E1D7] bg-white px-4 py-2.5 text-sm text-[#26382E] outline-none transition focus:border-[#526B58]">
+
+                    <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>
+                        Title
+                    </option>
+
+                    <option value="author" {% if selected_sort == 'author' %}selected{% endif %}>
+                        Author
+                    </option>
+
+                    <option value="year_published" {% if selected_sort == 'year_published' %}selected{% endif %}>
+                        Year published
+                    </option>
+
+                </select>
+            </label>
+
+        </div>
+
+
+        <!-- BOOKS GRID -->
+        <div class="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+             id="all">
+
+            {% for book in books %}
+
+                <a href="{% url 'book-detail' book.id %}"
+                   class="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-[#EAE8E0] bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#526B58]">
+
+                    <!-- COVER -->
+                    <div class="block h-[280px] overflow-hidden rounded-xl bg-[#E7E3D8]">
+
+                        {% if book.image %}
+
+                            <img src="{{ book.image.url }}"
+                                 alt="{{ book.title }}"
+                                 class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+
+                        {% else %}
+
+                            <div class="flex h-full flex-col justify-between bg-[#DCE6DB] p-6 text-[#26382E]">
+
+                                <small class="text-[10px] font-semibold uppercase tracking-[0.2em]">
+                                    {{ book.genre|default:"FROM OUR LIBRARY" }}
+                                </small>
+
+                                <strong class="font-sans text-2xl leading-tight">
+                                    {{ book.title|truncatewords:4 }}
+                                </strong>
+
+                                <span class="text-sm">
+                                    {{ book.author }}
+                                </span>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- BOOK INFO -->
+                    <div class="flex flex-1 flex-col px-1 pt-4">
+
+                        <div>
+                            <h3 class="font-sans text-xl font-semibold text-[#26382E] transition group-hover:text-[#86613E]">
+                                {{ book.title }}
+                            </h3>
+
+                            <p class="mt-2 text-sm text-[#62645C]">
+                                {{ book.author }}
+                            </p>
+                        </div>
+
+                        <!-- STATUS -->
+                        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5 mt-6">
+
+                            <span class="rounded-full bg-[#EEEAE0] px-3 py-1.5 text-xs font-medium text-[#55564E]">
+                                {{ book.genre }}
+                            </span>
+
+                            {% if book.availability %}
+
+                                <span class="flex items-center gap-1.5 text-xs font-semibold text-[#3F7049]">
+                                    <span class="h-2 w-2 rounded-full bg-[#4F8A5B]"></span>
+                                    Available
+                                </span>
+
+                            {% else %}
+
+                                <span class="flex items-center gap-1.5 text-xs font-semibold text-[#A04F43]">
+                                    <span class="h-2 w-2 rounded-full bg-[#B66B5E]"></span>
+                                    Checked out
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </a>
+
+            {% empty %}
+
+                <div class="col-span-full rounded-2xl bg-[#F3F0E8] px-6 py-16 text-center">
+
+                    <div class="mb-4 text-3xl text-[#86613E]" aria-hidden="true">
+                        ✦
+                    </div>
+
+                    <h3 class="font-sans text-2xl text-[#26382E]">
+                        No books found
+                    </h3>
+
+                    <p class="mt-2 text-sm text-[#62645C]">
+                        Try changing your search or filters.
+                    </p>
+
+                    <a href="{% url 'books' %}"
+                       class="mt-6 inline-flex rounded-full bg-[#26382E] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#526B58]">
+                        View all books
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

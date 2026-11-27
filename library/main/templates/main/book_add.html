@@ -1,0 +1,322 @@
+{% extends 'main/layout.html' %}
+{% block title %}Add Book{% endblock %}
+{% block content %}
+
+<div class="flex min-h-[75vh] items-center justify-center px-6 py-14">
+
+    <section class="w-full max-w-lg">
+
+        <!-- HEADER -->
+        <div class="mb-8 text-center">
+
+            <div class="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E7EDE5] text-[#26382E]">
+                <svg class="h-7 w-7 fill-none stroke-current"
+                     viewBox="0 0 24 24"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+                    <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>
+                    <path d="M12 7v5M9.5 9.5h5"/>
+                </svg>
+            </div>
+
+            <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#86613E]">
+                LIBRARY COLLECTION
+            </p>
+
+            <h1 class="text-3xl font-bold tracking-tight text-[#26382E] sm:text-4xl">
+                Add a new book
+            </h1>
+
+            <p class="mt-3 text-sm leading-6 text-[#62645C]">
+                Add a new title to the library collection.
+            </p>
+
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="rounded-2xl border border-[#EAE8E0] bg-white p-6 shadow-sm sm:p-8">
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  novalidate
+                  class="space-y-5">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.name == "availability" %}
+                        <div class="flex items-center gap-3">
+                            {{ field }}
+                            <label for="{{ field.id_for_label }}" class="text-sm font-semibold text-[#3F463F]">
+                                Available
+                            </label>
+                        </div>
+                    {% elif field.name == "images" %}
+                        <div class="space-y-3" id="image-upload-wrapper">
+                            <div class="flex items-center justify-between">
+                                <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-[#3F463F]">
+                                    {{ field.label }}
+                                </label>
+
+                                <button type="button"
+                                        id="clear-all-images-btn"
+                                        class="hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#A04F43] transition hover:bg-[#F5E8E5] hover:text-red-800 focus:outline-none">
+                                    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                    Clear all images
+                                </button>
+                            </div>
+
+                            <!-- Styled Interactive Upload Box -->
+                            <div id="image-dropzone"
+                                 class="group relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D2CDC0] bg-[#FAF9F5] p-6 text-center transition hover:border-[#526B58] hover:bg-[#F3F6F2] cursor-pointer">
+                                <div class="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-[#E7EDE5] text-[#3E5947] transition group-hover:scale-105">
+                                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-semibold text-[#26382E]">
+                                    <span class="text-[#526B58] underline underline-offset-2">Click to select cover image(s)</span> or drag and drop
+                                </p>
+                                <p class="mt-1 text-xs text-[#999A91]">
+                                    JPG, PNG, WEBP, GIF up to 10MB
+                                </p>
+
+                                <input type="file"
+                                       name="{{ field.name }}"
+                                       id="{{ field.id_for_label }}"
+                                       multiple
+                                       accept="image/*"
+                                       class="absolute inset-0 h-full w-full opacity-0 cursor-pointer">
+                            </div>
+
+                            <!-- Dynamic Previews Grid -->
+                            <div id="image-preview-container" class="hidden space-y-2 pt-1">
+                                <div class="flex items-center justify-between text-xs font-semibold text-[#62645C]">
+                                    <span id="image-count-text">Selected images</span>
+                                    <span class="text-[11px] text-[#999A91]">Click ✕ to delete individual image</span>
+                                </div>
+                                <div id="image-preview-grid" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                                </div>
+                            </div>
+
+                            {% for error in field.errors %}
+                                <p class="mt-2 text-xs text-red-600">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div>
+                            <label for="{{ field.id_for_label }}"
+                                   class="mb-2 block text-sm font-semibold text-[#3F463F]">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <p class="mt-2 text-xs text-red-600">
+                                    {{ error }}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button type="submit"
+                        class="flex w-full items-center justify-center gap-3 rounded-xl bg-[#26382E] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#526B58] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#526B58] focus:ring-offset-2">
+
+                    Add book
+
+                    <svg class="h-4 w-4 fill-none stroke-current"
+                         viewBox="0 0 24 24"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+
+                </button>
+
+            </form>
+
+            <!-- BACK LINK -->
+            <div class="mt-7 border-t border-[#EAE8E0] pt-6 text-center">
+
+                <a href="{% url 'manage_books' %}"
+                   class="text-sm font-semibold text-[#526B58] transition hover:text-[#86613E]">
+                    ← Back to book management
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const fileInput = document.getElementById("id_images") || document.querySelector('input[type="file"][name="images"]');
+    const previewContainer = document.getElementById("image-preview-container");
+    const previewGrid = document.getElementById("image-preview-grid");
+    const clearAllBtn = document.getElementById("clear-all-images-btn");
+    const dropzone = document.getElementById("image-dropzone");
+    const imageCountText = document.getElementById("image-count-text");
+
+    if (!fileInput) return;
+
+    let dt = new DataTransfer();
+
+    function formatBytes(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        const kb = bytes / 1024;
+        if (kb < 1024) return kb.toFixed(1) + " KB";
+        return (kb / 1024).toFixed(1) + " MB";
+    }
+
+    function renderPreviews() {
+        previewGrid.innerHTML = "";
+        const files = Array.from(dt.files);
+
+        if (files.length === 0) {
+            previewContainer.classList.add("hidden");
+            clearAllBtn.classList.add("hidden");
+            clearAllBtn.classList.remove("inline-flex");
+            fileInput.value = "";
+            return;
+        }
+
+        previewContainer.classList.remove("hidden");
+        clearAllBtn.classList.remove("hidden");
+        clearAllBtn.classList.add("inline-flex");
+        imageCountText.textContent = `${files.length} image${files.length > 1 ? "s" : ""} selected`;
+
+        files.forEach((file, index) => {
+            const card = document.createElement("div");
+            card.className = "group relative flex items-center gap-2.5 overflow-hidden rounded-xl border border-[#EAE8E0] bg-white p-2.5 shadow-sm transition hover:border-[#526B58]";
+
+            const img = document.createElement("img");
+            img.className = "h-12 w-12 shrink-0 rounded-lg object-cover bg-[#F3F0E8]";
+            img.src = URL.createObjectURL(file);
+            img.onload = function () {
+                URL.revokeObjectURL(img.src);
+            };
+
+            const info = document.createElement("div");
+            info.className = "min-w-0 flex-1";
+
+            const name = document.createElement("p");
+            name.className = "truncate text-xs font-semibold text-[#26382E]";
+            name.textContent = file.name;
+
+            const size = document.createElement("p");
+            size.className = "text-[11px] text-[#999A91]";
+            size.textContent = formatBytes(file.size);
+
+            info.appendChild(name);
+            info.appendChild(size);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.title = "Delete this image";
+            delBtn.className = "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F5E8E5] text-xs font-bold text-[#A04F43] transition hover:bg-red-200 hover:text-red-900";
+            delBtn.innerHTML = "✕";
+            delBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                removeFile(index);
+            });
+
+            card.appendChild(img);
+            card.appendChild(info);
+            card.appendChild(delBtn);
+
+            previewGrid.appendChild(card);
+        });
+    }
+
+    function removeFile(indexToRemove) {
+        const newDt = new DataTransfer();
+        Array.from(dt.files).forEach((file, i) => {
+            if (i !== indexToRemove) {
+                newDt.items.add(file);
+            }
+        });
+        dt = newDt;
+        fileInput.files = dt.files;
+        renderPreviews();
+    }
+
+    function clearAllFiles() {
+        dt = new DataTransfer();
+        fileInput.files = dt.files;
+        fileInput.value = "";
+        renderPreviews();
+    }
+
+    if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            clearAllFiles();
+        });
+    }
+
+    fileInput.addEventListener("change", function () {
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        Array.from(fileInput.files).forEach(file => {
+            dt.items.add(file);
+        });
+        fileInput.files = dt.files;
+        renderPreviews();
+    });
+
+    if (dropzone) {
+        ["dragenter", "dragover"].forEach(function (eventName) {
+            dropzone.addEventListener(eventName, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add("border-[#526B58]", "bg-[#F3F6F2]");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(function (eventName) {
+            dropzone.addEventListener(eventName, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove("border-[#526B58]", "bg-[#F3F6F2]");
+            });
+        });
+
+        dropzone.addEventListener("drop", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.dataTransfer && e.dataTransfer.files) {
+                Array.from(e.dataTransfer.files).forEach(function (file) {
+                    if (file.type.startsWith("image/")) {
+                        dt.items.add(file);
+                    }
+                });
+                fileInput.files = dt.files;
+                renderPreviews();
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

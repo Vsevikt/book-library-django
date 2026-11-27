@@ -1,0 +1,21 @@
+.book-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .book-table thead th {
+        border-bottom: 2px solid #DCD7CA !important;
+    }
+    .book-table tbody td {
+        border-bottom: 1px solid #E5E2D9 !important;
+    }
+    .book-table tbody tr.book-row {
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out;
+    }
+    .book-table tbody tr.book-row:hover,
+    .book-table tbody tr.book-row:hover td {
+        background-color: #EEF3EC !important;
+    }
+    .book-table tbody tr:last-child td {
+        border-bottom: none !important;
+    }

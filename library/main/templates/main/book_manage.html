@@ -1,0 +1,192 @@
+{% extends 'main/layout.html' %}
+{% block title %}Manage Books{% endblock %}
+{% block content %}
+
+<div class="mx-auto w-full max-w-7xl px-6">
+    <section class="py-12">
+
+        <!-- Page heading -->
+        <div class="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+                <p class="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-[#86613E]">
+                    LIBRARY MANAGEMENT
+                </p>
+
+                <h1 class="text-4xl font-bold tracking-tight text-[#26382E] md:text-5xl">
+                    Manage Books
+                </h1>
+
+                <p class="mt-3 text-sm text-[#62645C]">
+                    Manage the library collection.
+                </p>
+            </div>
+
+            <a href="{% url 'add_book' %}"
+               class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#26382E] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#526B58]">
+                <span class="text-lg leading-none">+</span>
+                Add Book
+            </a>
+        </div>
+
+        {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                    <div class="rounded-xl px-4 py-3 text-sm font-medium {% if message.tags == 'error' %}border border-red-200 bg-red-50 text-red-800{% else %}border border-green-200 bg-green-50 text-[#3F7049]{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Collection count -->
+        <form class="mb-7 flex w-full max-w-xl items-center overflow-hidden rounded-full border border-[#E5E1D7] bg-white shadow-sm transition focus-within:border-[#526B58] focus-within:ring-2 focus-within:ring-[#526B58]/10" action="{% url 'manage_books' %}" method="get" role="search">
+            <label class="sr-only" for="manage-book-search">Search books</label>
+            <input type="search" id="manage-book-search" name="q" value="{{ search_query }}" placeholder="Search by title, author or genre" class="min-w-0 flex-1 border-0 bg-transparent px-6 py-4 text-sm text-[#26382E] outline-none placeholder:text-[#999A91]">
+            <button type="submit" aria-label="Search books" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#526B58] transition hover:bg-[#E7EDE5]">
+                <svg class="h-5 w-5 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+            </button>
+        </form>
+
+        <div class="mb-4 flex items-center justify-between">
+            <p class="text-sm text-[#62645C]">
+                <span class="font-semibold text-[#26382E]">{{ books|length }}</span>
+                book{{ books|length|pluralize }} in collection
+            </p>
+        </div>
+
+
+<!-- Books table -->
+<div class="overflow-hidden rounded-2xl border border-[#EAE8E0] bg-white shadow-sm">
+    <table class="book-table w-full min-w-[850px] table-fixed border-collapse">
+
+      <!-- Header -->
+      <thead class="bg-[#F3F0E8] border-b border-[#DCD7CA]">
+        <tr class="text-xs font-bold uppercase tracking-wider text-[#62645C]">
+            <th style="text-align: left;" class="px-6 py-4 border-b border-[#DCD7CA]">Book</th>
+            <th style="text-align: left;" class="px-4 py-4 border-b border-[#DCD7CA]">Author</th>
+            <th style="text-align: left;" class="px-4 py-4 border-b border-[#DCD7CA]">Year</th>
+            <th style="text-align: left;" class="px-4 py-4 border-b border-[#DCD7CA]">Status</th>
+            <th style="text-align: center;" class="px-4 py-4 border-b border-[#DCD7CA]">Actions</th>
+        </tr>
+    </thead>
+
+      <tbody>
+            {% for book in books %}
+            <tr
+                class="book-row h-24 cursor-pointer transition-colors duration-150 ease-in-out hover:bg-[#EEF3EC]"
+                onclick="window.location.href='{% url 'book-detail' id=book.id %}'"
+            >
+
+
+          <!-- Book -->
+          <td class="px-6 py-4 align-middle border-b border-[#EAE8E0]">
+            <div class="flex min-w-0 items-center gap-4">
+              {% if book.image %}
+                <img src="{{ book.image.url }}" alt="{{ book.title }}"
+                     class="h-14 w-14 shrink-0 rounded-lg object-cover">
+              {% else %}
+                <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-[#E7EDE5] text-[#526B58]">
+                  <span class="text-xl">▤</span>
+                </div>
+              {% endif %}
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-[#26382E]">{{ book.title }}</p>
+                <p class="mt-1 truncate text-xs text-[#999A91]">{{ book.genre }}</p>
+              </div>
+            </div>
+          </td>
+
+          <!-- Author -->
+          <td class="px-4 py-4 align-middle border-b border-[#EAE8E0]">
+            <p class="truncate text-sm text-[#62645C]">{{ book.author }}</p>
+          </td>
+
+          <!-- Year -->
+          <td class="px-4 py-4 align-middle border-b border-[#EAE8E0]">
+            <p class="text-sm tabular-nums text-[#62645C]">{{ book.year_published }}</p>
+          </td>
+
+          <!-- Status -->
+          <td class="px-4 py-4 align-middle border-b border-[#EAE8E0]">
+            {% if book.availability %}
+              <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#E7EDE5] px-3 py-1.5 text-xs font-semibold text-[#3F7049]">
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-[#3F7049]"></span>
+                Available
+              </span>
+            {% else %}
+              <span class="inline-flex items-center whitespace-nowrap rounded-full bg-[#F5E8E5] px-3 py-1.5 text-xs font-semibold text-[#A04F43]">
+                <span class="mr-2 h-1.5 w-1.5 rounded-full bg-[#A04F43]"></span>
+                Checked out
+              </span>
+            {% endif %}
+          </td>
+
+        <!-- Actions -->
+        <td class="px-4 py-4 border-b border-[#EAE8E0]" onclick="event.stopPropagation();">
+          <div class="flex items-center justify-center">
+            <div class="inline-flex items-center overflow-hidden rounded-lg border border-[#EAE8E0] divide-x divide-[#EAE8E0]">
+              <a href="{% url 'update-book' book.id %}"
+                 class="inline-flex items-center justify-center px-3 py-2 text-xs font-semibold leading-none text-[#526B58] cursor-pointer transition-colors duration-150 hover:bg-[#D4E2D1] hover:text-[#1E3024]">
+                Edit
+              </a>
+
+              <form method="POST"
+                    action="{% url 'delete_book' book.id %}"
+                    class="m-0 inline-flex"
+                    onsubmit="return confirm('Are you sure you want to delete this book?');">
+                {% csrf_token %}
+                <button type="submit"
+                        class="inline-flex items-center justify-center px-3 py-2 text-xs font-semibold leading-none text-[#A04F43] cursor-pointer transition-colors duration-150 hover:bg-[#EAD2CD] hover:text-[#7A352C]">
+                  Delete
+                </button>
+              </form>
+            </div>
+          </div>
+        </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5" class="px-6 py-20 text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E7EDE5] text-2xl text-[#526B58]">
+              ▤
+            </div>
+            <p class="mt-4 text-lg font-semibold text-[#26382E]">No books found</p>
+            <p class="mt-2 text-sm text-[#62645C]">Add your first book to the collection.</p>
+            <a href="{% url 'add_book' %}"
+               class="mt-5 inline-flex rounded-xl bg-[#26382E] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#526B58]">
+              Add your first book
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+    </section>
+</div>
+
+<style>
+    .book-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .book-table thead th {
+        border-bottom: 2px solid #DCD7CA !important;
+    }
+    .book-table tbody td {
+        border-bottom: 1px solid #E5E2D9 !important;
+    }
+    .book-table tbody tr.book-row {
+        cursor: pointer;
+        transition: background-color 0.15s ease-in-out;
+    }
+    .book-table tbody tr.book-row:hover,
+    .book-table tbody tr.book-row:hover td {
+        background-color: #EEF3EC !important;
+    }
+    .book-table tbody tr:last-child td {
+        border-bottom: none !important;
+    }
+</style>
+
+{% endblock %}

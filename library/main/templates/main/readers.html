@@ -1,0 +1,43 @@
+{% extends 'main/layout.html' %}
+{% block title %}Readers{% endblock %}
+{% block content %}
+
+<div class="mx-auto max-w-7xl px-6 py-10">
+    <h1 class="mb-6 text-3xl font-bold text-[#26382E]">
+        Readers
+    </h1>
+    <p class="mb-6 text-sm text-[#62645C]">Total readers: {{ reader_count }}</p>
+
+    <form class="mb-7 flex w-full max-w-xl items-center overflow-hidden rounded-full border border-[#E5E1D7] bg-white shadow-sm transition focus-within:border-[#526B58] focus-within:ring-2 focus-within:ring-[#526B58]/10" action="{% url 'readers' %}" method="get" role="search">
+        <label class="sr-only" for="reader-search">Search readers</label>
+        <input type="search" id="reader-search" name="q" value="{{ search_query }}" placeholder="Search readers by name, email or phone" class="min-w-0 flex-1 border-0 bg-transparent px-6 py-4 text-sm text-[#26382E] outline-none placeholder:text-[#999A91]">
+        <button type="submit" aria-label="Search readers" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-[#526B58] transition hover:bg-[#E7EDE5]">
+            <svg class="h-5 w-5 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+        </button>
+    </form>
+
+    <div class="space-y-3">
+        {% for reader in readers %}
+            <a href="{% url 'reader_detail' reader.user.account.guid %}"
+               class="block rounded-xl border border-[#EAE8E0] p-5 transition-colors hover:bg-[#FAF9F6]">
+
+                <h2 class="font-semibold text-[#26382E]">
+                    {{ reader.user.first_name }} {{ reader.user.last_name }}
+                </h2>
+
+                <p class="mt-1 text-sm text-[#62645C]">
+                    {{ reader.user.email }}
+                </p>
+
+                <p class="mt-1 text-sm text-[#62645C]">
+                    {{ reader.phone_number }}
+                </p>
+            </a>
+        {% empty %}
+            <p class="text-sm text-[#62645C]">
+                No users found.
+            </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

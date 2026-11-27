@@ -1,0 +1,193 @@
+{% load static %}
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Library{% endblock %} | Library</title>
+
+    <link rel="stylesheet" href="{% static 'main/css/output.css' %}">
+</head>
+
+<body class="flex min-h-screen flex-col bg-[#fcfcf9] text-[#293b31]">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 w-full border-b border-[#edf0eb] bg-white/95 backdrop-blur-md">
+
+
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-6 py-4">
+
+        <!-- Brand -->
+        <a href="{% url 'home' %}"
+           aria-label="Library home"
+           class="flex shrink-0 items-center gap-2 text-xl font-semibold text-[#293b31]">
+
+            <svg class="h-7 w-7 fill-none stroke-current"
+                 viewBox="0 0 24 24"
+                 stroke-width="1.6"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M4 5.5c3.2-.8 5.9-.1 8 1.8v12c-2.1-1.9-4.8-2.6-8-1.8zM20 5.5c-3.2-.8-5.9-.1-8 1.8v12c2.1-1.9 4.8-2.6 8-1.8z"/>
+                <path d="M12 7.5v12"/>
+            </svg>
+
+            <span>Library</span>
+        </a>
+
+        <!-- Navigation -->
+        <nav class="desktop-navigation flex min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5"
+             aria-label="Main navigation">
+
+            <a href="{% url 'home' %}"
+               class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition
+               {% if request.resolver_match.url_name == 'home' %}bg-[#eef2ed] text-[#3e5947]{% else %}text-[#78847b] hover:bg-[#f5f6f2] hover:text-[#3e5947]{% endif %}">
+                Main
+            </a>
+
+            <a href="{% url 'books' %}"
+               class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition
+               {% if request.resolver_match.url_name == 'books' %}bg-[#eef2ed] text-[#3e5947]{% else %}text-[#78847b] hover:bg-[#f5f6f2] hover:text-[#3e5947]{% endif %}">
+                Books
+            </a>
+
+            {% if is_librarian or current_user.is_superuser or current_user.account.is_librarian %}
+                <a href="{% url 'readers' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-[#78847b] hover:bg-[#f5f6f2] hover:text-[#3e5947]">
+                    Readers
+                </a>
+
+                <a href="{% url 'issue_book' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-[#78847b] hover:bg-[#f5f6f2] hover:text-[#3e5947]">
+                    Issue book
+                </a>
+
+                <a href="{% url 'manage_books' %}"
+                   class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-[#78847b] hover:bg-[#f5f6f2] hover:text-[#3e5947]">
+                    Manage Books
+                </a>
+            {% endif %}
+
+        </nav>
+
+        <!-- Account -->
+        <div class="flex shrink-0 items-center gap-2">
+
+            <button type="button" id="mobile-menu-toggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-navigation"
+                    class="mobile-menu-button inline-flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#dfe3dc] text-[#293b31] transition hover:bg-[#eef2ed]">
+                <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+
+            <div class="desktop-account flex items-center gap-2">
+                {% if current_user %}
+                    <span class="text-sm font-medium text-[#293b31]">{{ current_user.get_full_name }}</span>
+                    <form method="POST" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="whitespace-nowrap rounded-lg border border-[#dfe3dc] px-4 py-2 text-sm font-semibold text-[#293b31] transition hover:bg-[#293b31] hover:text-white">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-[#26382E] transition hover:text-[#86613E]">Log in</a>
+                    <a href="{% url 'register' %}" class="whitespace-nowrap rounded-full bg-[#26382E] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#526B58]">Sign up</a>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="mobile-navigation" class="mobile-menu-overlay fixed inset-0 z-[100] hidden items-center justify-center bg-black/65 px-6 py-8" aria-hidden="true">
+        <div class="relative max-h-[calc(100vh-4rem)] w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
+            <div class="flex flex-row justify-between">
+                <p class="mb-4 pr-16 pt-2 text-lg font-semibold text-[#293b31]">Library menu</p>
+                <button type="button" id="mobile-menu-close" aria-label="Close navigation menu" class="flex align-center text-2xl text-[#293b31] hover:bg-[#eef2ed]">&times;</button>
+            </div>
+            <nav class="flex flex-col gap-1" aria-label="Mobile navigation">
+                <a href="{% url 'home' %}" class="rounded-lg py-3 text-sm font-semibold text-[#526B58] hover:bg-[#eef2ed]">Main</a>
+                <a href="{% url 'books' %}" class="rounded-lg py-3 text-sm font-semibold text-[#526B58] hover:bg-[#eef2ed]">Books</a>
+                {% if is_librarian or current_user.is_superuser or current_user.account.is_librarian %}
+                    <a href="{% url 'readers' %}" class="rounded-lg py-3 text-sm font-semibold text-[#526B58] hover:bg-[#eef2ed]">Readers</a>
+                    <a href="{% url 'issue_book' %}" class="rounded-lg py-3 text-sm font-semibold text-[#526B58] hover:bg-[#eef2ed]">Issue book</a>
+                    <a href="{% url 'manage_books' %}" class="rounded-lg py-3 text-sm font-semibold text-[#526B58] hover:bg-[#eef2ed]">Manage Books</a>
+                {% endif %}
+            </nav>
+            <div class="mt-4 border-t border-[#edf0eb] pt-4">
+                {% if current_user %}
+                    <p class="mb-3 px-4 text-sm font-medium text-[#293b31]">{{ current_user.get_full_name }}</p>
+                    <form method="POST" action="{% url 'logout' %}" class="px-4">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full rounded-lg border border-[#dfe3dc] px-4 py-3 text-sm font-semibold text-[#293b31] transition hover:bg-[#293b31] hover:text-white">Log out</button>
+                    </form>
+                {% else %}
+                    <div class="flex flex-col gap-2 px-4">
+                        <a href="{% url 'login' %}" class="rounded-full px-4 py-3 text-center text-sm font-semibold text-[#26382E] transition hover:text-[#86613E]">Log in</a>
+                        <a href="{% url 'register' %}" class="rounded-full bg-[#26382E] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#526B58]">Sign up</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .mobile-menu-button, .mobile-menu-overlay { display: none !important; }
+        .desktop-navigation { display: flex !important; }
+        @media (max-width: 767px) {
+            .desktop-navigation { display: none !important; }
+            .mobile-menu-button { display: inline-flex !important; }
+            .desktop-account { display: none !important; }
+        .desktop-account { display: flex; }
+            .mobile-menu-overlay:not(.hidden) {
+                display: flex !important;
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                align-items: center !important;
+                justify-content: center !important;
+                padding: 2rem 1.5rem !important;
+                background: rgba(0, 0, 0, 0.65) !important;
+                z-index: 9999 !important;
+            }
+        }
+    </style>
+
+    </header>
+
+    <!-- Main content -->
+    <main class="w-full flex-1">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto w-full border-t border-[#e8ebe5] bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-6 py-6 text-sm text-[#828a83] sm:flex-row">
+
+            <span>A quiet place for good stories</span>
+
+            <span>© 2026 Library</span>
+
+        </div>
+    </footer>
+
+</body>
+<script>
+    const menuToggle = document.getElementById('mobile-menu-toggle');
+    const mobileMenu = document.getElementById('mobile-navigation');
+    const menuClose = document.getElementById('mobile-menu-close');
+    function closeMobileMenu() {
+        mobileMenu.classList.add('hidden');
+        mobileMenu.classList.remove('flex');
+        mobileMenu.setAttribute('aria-hidden', 'true');
+        menuToggle.setAttribute('aria-expanded', 'false');
+    }
+    menuToggle?.addEventListener('click', () => {
+        mobileMenu.classList.remove('hidden');
+        mobileMenu.classList.add('flex');
+        mobileMenu.setAttribute('aria-hidden', 'false');
+        menuToggle.setAttribute('aria-expanded', 'true');
+    });
+    menuClose?.addEventListener('click', closeMobileMenu);
+    mobileMenu?.addEventListener('click', event => { if (event.target === mobileMenu) closeMobileMenu(); });
+</script>
+</html>

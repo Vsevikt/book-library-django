@@ -1,0 +1,184 @@
+{% extends 'main/layout.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+
+<div class="mx-auto w-full max-w-7xl px-6 py-10 lg:py-14">
+
+    <!-- NAVIGATION -->
+    <a href="{% url 'home' %}"
+       class="group mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#62645C] transition hover:text-[#26382E]">
+        <span class="transition group-hover:-translate-x-1">←</span>
+        Back to catalog
+    </a>
+
+    <!-- MAIN CONTENT -->
+    <article class="grid grid-cols-1 gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+
+        <!-- COVER -->
+        <div class="mx-auto w-full max-w-md lg:mx-0 lg:max-w-none">
+
+            <div class="relative overflow-hidden rounded-2xl border border-[#EAE8E0] bg-[#F5F2EA] shadow-sm">
+                {% if book_images %}
+                    {% for book_image in book_images %}
+                        <img data-book-slide="{{ forloop.counter0 }}" src="{{ book_image.image.url }}"
+                             alt="{{ book.title }} image {{ forloop.counter }}"
+                             class="book-slide aspect-[4/5] w-full object-cover" {% if not forloop.first %}style="display:none"{% endif %}>
+                    {% endfor %}
+                    {% if book_images|length > 1 %}
+                        <button type="button" aria-label="Previous image" onclick="moveBookImage(-1)" class="absolute left-3 top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-[#26382E]/20 bg-white text-2xl font-bold text-[#26382E] shadow-lg hover:bg-[#E7EDE5]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" aria-label="Next image" onclick="moveBookImage(1)" class="absolute right-3 top-1/2 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-[#26382E]/20 bg-white text-2xl font-bold text-[#26382E] shadow-lg hover:bg-[#E7EDE5]">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                        <span id="book-slide-counter" class="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#26382E] shadow">1 / {{ book_images|length }}</span>
+                    {% endif %}
+                {% elif book.image %}
+                    <img src="{{ book.image.url }}" alt="{{ book.title }}" class="aspect-[4/5] w-full object-cover">
+                {% else %}
+
+                    <div class="flex aspect-[4/5] flex-col justify-between bg-[#E7EDE5] p-8 sm:p-12">
+
+                        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-[#526B58]">
+                            {{ book.genre|default:"LIBRARY COLLECTION" }}
+                        </span>
+
+                        <div>
+                            <h2 class="break-words text-3xl font-bold leading-tight tracking-tight text-[#26382E] sm:text-4xl">
+                                {{ book.title }}
+                            </h2>
+
+                            <p class="mt-4 text-base text-[#526B58]">
+                                {{ book.author }}
+                            </p>
+                        </div>
+
+                        <div class="h-1 w-12 rounded-full bg-[#86613E]"></div>
+
+                    </div>
+
+                {% endif %}
+            </div>
+
+
+            {% if book_images|length > 1 %}
+                <div class="mt-4 flex items-center justify-between gap-3">
+                    <button type="button" onclick="moveBookImage(-1)" class="rounded-lg border border-[#EAE8E0] bg-white px-4 py-2 text-sm font-semibold text-[#26382E] shadow-sm hover:bg-[#E7EDE5]">← Previous</button>
+                    <div class="flex items-center gap-2">
+                        {% for book_image in book_images %}
+                            <button type="button" onclick="showBookImage({{ forloop.counter0 }})" aria-label="Show image {{ forloop.counter }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" class="book-dot flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-[#526B58] bg-white p-0 transition hover:scale-110 focus:outline-none focus:ring-2 focus:ring-[#526B58]/40">
+                                <span class="book-dot-core h-5 w-5 rounded-full {% if forloop.first %}bg-[#526B58]{% else %}bg-white{% endif %}"></span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <button type="button" onclick="moveBookImage(1)" class="rounded-lg border border-[#EAE8E0] bg-white px-4 py-2 text-sm font-semibold text-[#26382E] shadow-sm hover:bg-[#E7EDE5]">Next →</button>
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- DETAILS -->
+        <div class="flex min-w-0 flex-col">
+
+            <div class="border-b border-[#EAE8E0] pb-7">
+
+                <div class="mb-5 flex flex-wrap items-center gap-3">
+
+                    {% if book.availability %}
+                        <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#3F7049]">
+                            <span class="h-2 w-2 rounded-full bg-[#4F8A5B]"></span>
+                            Available
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center gap-2 text-xs font-semibold text-[#A04F43]">
+                            <span class="h-2 w-2 rounded-full bg-[#B66B5E]"></span>
+                            Currently checked out
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <h1 class="break-words text-3xl font-bold leading-tight tracking-tight text-[#26382E] sm:text-4xl lg:text-5xl">
+                    {{ book.title }}
+                </h1>
+
+                <p class="mt-4 text-base text-[#62645C]">
+                    by <span class="font-semibold text-[#3F463F]">{{ book.author }}</span>
+                </p>
+
+            </div>
+
+            <!-- BOOK INFORMATION -->
+            <div class="grid grid-cols-1 gap-6 border-b border-[#EAE8E0] py-7 sm:grid-cols-3">
+
+                <div>
+                    <p class="text-xs font-medium text-[#8A8A80]">
+                        Year published
+                    </p>
+                    <p class="mt-2 text-base font-semibold text-[#26382E]">
+                        {{ book.year_published }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium text-[#8A8A80]">
+                        Genre
+                    </p>
+                    <p class="mt-2 text-base font-semibold text-[#26382E]">
+                        {{ book.genre }}
+                    </p>
+                </div>
+
+                <div>
+                    <p class="text-xs font-medium text-[#8A8A80]">
+                        Publisher
+                    </p>
+                    <p class="mt-2 break-words text-base font-semibold text-[#26382E]">
+                        {{ book.publisher }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- DESCRIPTION -->
+            {% if book.description %}
+
+                <div class="py-8">
+                    <h2 class="text-lg font-bold tracking-tight text-[#26382E]">
+                        About this book
+                    </h2>
+
+                    <p class="mt-4 whitespace-pre-line text-sm leading-7 text-[#62645C]">
+                        {{ book.description }}
+                    </p>
+                </div>
+
+            {% endif %}
+
+
+        </div>
+
+    </article>
+
+</div>
+
+{% if book_images|length > 1 %}
+<script>
+    let activeBookImage = 0;
+    function showBookImage(index) {
+        const slides = [...document.querySelectorAll('[data-book-slide]')];
+        if (!slides.length) return;
+        activeBookImage = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.style.display = i === activeBookImage ? 'block' : 'none'; });
+        document.querySelectorAll('.book-dot').forEach((dot, i) => {
+            dot.setAttribute('aria-current', i === activeBookImage ? 'true' : 'false');
+            dot.querySelector('.book-dot-core').style.backgroundColor = i === activeBookImage ? '#526B58' : '#ffffff';
+        });
+        const counter = document.getElementById('book-slide-counter');
+        if (counter) counter.textContent = `${activeBookImage + 1} / ${slides.length}`;
+    }
+    function moveBookImage(direction) { showBookImage(activeBookImage + direction); }
+</script>
+{% endif %}
+
+{% endblock %}

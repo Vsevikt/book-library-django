@@ -1,0 +1,110 @@
+{% extends 'main/layout.html' %}
+{% block title %}Reader details{% endblock %}
+{% block content %}
+
+<div class="mx-auto max-w-7xl px-6 py-10">
+
+    {% if error %}
+        <a href="{% url 'readers' %}"
+           class="text-sm text-[#62645C] hover:text-[#26382E]">
+            ← Back to readers
+        </a>
+
+        <p class="mt-6 text-[#A04F43]">{{ error }}</p>
+
+    {% elif reader %}
+
+        <a href="{% url 'readers' %}"
+           class="mb-6 inline-block text-sm text-[#62645C] hover:text-[#26382E]">
+            ← Back to readers
+        </a>
+
+        <h1 class="text-3xl font-bold text-[#26382E]">
+            {{ reader.user.first_name }} {{ reader.user.last_name }}
+        </h1>
+
+        <div class="mt-6 space-y-2">
+            <p>Reader: {{ reader.user.get_full_name|default:reader.user.username }}</p>
+            <p>Email: {{ reader.user.email }}</p>
+            <p>Phone: {{ reader.phone_number }}</p>
+            <p>Registered: {{ reader.created_at|date:"d.m.Y" }}</p>
+        </div>
+
+        <h2 class="mb-4 mt-10 text-xl font-bold text-[#26382E]">
+            Currently reading ({{ active_loans|length }})
+        </h2>
+
+        <div class="space-y-3">
+            {% for loan in active_loans %}
+                <article class="rounded-xl border border-[#EAE8E0] bg-white p-5">
+                    <h3 class="font-semibold">{{ loan.book.title }}</h3>
+                    <p class="mt-1 text-sm text-[#62645C]">
+                        {{ loan.book.author }} · {{ loan.book.genre }}
+                    </p>
+                    <p class="mt-2 text-sm text-[#62645C]">
+                        Issued: {{ loan.date_taken|date:"d.m.Y" }}
+                        · Due: {{ loan.due_date|date:"d.m.Y" }}
+                    </p>
+                    <p class="mt-1 text-sm font-medium text-[#3F7049]">
+                        Issued by the library
+                    </p>
+                </article>
+            {% empty %}
+                <p class="text-sm text-[#62645C]">
+                    This reader has no books currently checked out.
+                </p>
+            {% endfor %}
+        </div>
+
+        <span class="text-sm text-[#62645C]">
+            {{ page_obj.paginator.count }} total loans
+        </span>
+
+        <p class="mb-4 text-sm font-semibold text-[#A04F43]">
+            Total fines: {{ total_fines }}
+        </p>
+
+        <div class="space-y-3">
+            {% for loan in loans %}
+                <div class="rounded-xl border border-[#EAE8E0] p-5">
+                    <h3 class="font-semibold">{{ loan.book.title }}</h3>
+
+                    <p class="mt-2 text-sm text-[#62645C]">
+                        Author: {{ loan.book.author }}
+                    </p>
+
+                    <p class="text-sm text-[#62645C]">
+                        Date taken: {{ loan.date_taken|date:"d.m.Y" }}
+                    </p>
+
+                    <p class="text-sm text-[#62645C]">
+                        Due date: {{ loan.due_date|date:"d.m.Y" }}
+                    </p>
+
+                    <p class="text-sm text-[#62645C]">
+                        {% if loan.date_returned %}
+                            Returned: {{ loan.date_returned|date:"d.m.Y" }}
+                        {% else %}
+                            Currently reading
+                        {% endif %}
+                    </p>
+
+                    {% if loan.overdue_days %}
+                        <p class="mt-2 text-sm font-semibold text-[#A04F43]">
+                            Overdue: {{ loan.overdue_days }} day(s)
+                            · Fine: {{ loan.fine_amount }}
+                        </p>
+                    {% else %}
+                        <p class="mt-2 text-sm text-[#3F7049]">
+                            No fine
+                        </p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>This reader has not borrowed any books.</p>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}
