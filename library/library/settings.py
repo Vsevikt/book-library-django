@@ -9,22 +9,15 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-import os, datetime, jwt
+import os
+from datetime import timedelta
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Load local environment values before configuring the database.
-ENV_FILE = BASE_DIR / ".env"
-if ENV_FILE.exists():
-    for env_line in ENV_FILE.read_text(encoding="utf-8").splitlines():
-        env_line = env_line.strip()
-        if not env_line or env_line.startswith("#") or "=" not in env_line:
-            continue
-        env_key, env_value = env_line.split("=", 1)
-        os.environ.setdefault(env_key.strip(), env_value.strip().strip('"').strip("'"))
-
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
@@ -154,5 +147,5 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALGORITHM = os.environ["JWT_ALGORITHM"]
 
-ACCESS_TOKEN_LIFETIME = datetime.timedelta(minutes=int(os.environ["ACCESS_TOKEN_LIFETIME"]))
-REFRESH_TOKEN_LIFETIME = datetime.timedelta(days=int(os.environ["REFRESH_TOKEN_LIFETIME"]))
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=int(os.environ["ACCESS_TOKEN_LIFETIME"]))
+REFRESH_TOKEN_LIFETIME = timedelta(days=int(os.environ["REFRESH_TOKEN_LIFETIME"]))
