@@ -38,7 +38,7 @@ class BookImage(TimeStampedModel):
     )
     image = models.ImageField(
         "Image",
-        upload_to="book_image/gallery/",
+        upload_to="book_images/gallery/",
     )
 
     def __str__(self):

@@ -37,7 +37,7 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Created at')),
                 ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Updated at')),
-                ('image', models.ImageField(upload_to='book_image/gallery/', verbose_name='Image')),
+                ('image', models.ImageField(upload_to='book_images/gallery/', verbose_name='Image')),
                 ('book', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='images', to='main.book')),
             ],
             options={
